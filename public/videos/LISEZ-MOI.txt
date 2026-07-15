@@ -1,0 +1,2 @@
+Déposez ici les fichiers vidéo (MP4/WebM), nommés comme dans src/data/gallery.ts.
+Ex. : metaireau.mp4

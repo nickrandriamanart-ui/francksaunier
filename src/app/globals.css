@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/*  Design tokens — Galerie Éphémère de Porquerolles                   */
+/*  Exposés comme variables de thème Tailwind v4 (@theme)              */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-noir: #08080a;
+  --color-noir-perf: #050506;
+  --color-perf: #c9c4b8; /* perforations — argent sali, jamais blanc pur */
+  --color-argent: #eceae3;
+  --color-crayon: #e8402e;
+  --color-ambre: #d6a02c;
+  --color-bleu: #2c6ca8;
+  --color-rouge: #c7362e;
+  --color-vert: #1e8a7c;
+  --color-gris-1: #8f8d84;
+  --color-gris-2: #6f6c64;
+  --color-gris-3: #5a584f;
+  --color-trait: #1e1c1a;
+
+  /* Familles typographiques — alimentées par next/font (voir layout) */
+  --font-display: var(--font-caveat), "Segoe Script", cursive;
+  --font-lecture: var(--font-marcellus), Georgia, "Times New Roman", serif;
+  --font-meta: var(--font-space-mono), ui-monospace, monospace;
+  --font-annotation: var(--font-caveat), "Segoe Script", cursive;
+
+  /* Dimensions de la pellicule */
+  --photogramme: 288px;
+  --plaque: 216px;
+  --rail: 22px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                               */
+/* ------------------------------------------------------------------ */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background: var(--color-noir);
+  color: var(--color-argent);
+  font-family: var(--font-lecture);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden; /* le défilement est géré par le conteneur .bande */
+}
+
+/* Titres display en Caveat : poids manuscrit et respiration (casse naturelle,
+   pas de letter-spacing serré hérité de Bebas). */
+.font-display {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-crayon);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-crayon);
+  color: var(--color-noir);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Conteneur de défilement — navigation par ancres (scroll-snap)      */
+/* ------------------------------------------------------------------ */
+.bande {
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.bande::-webkit-scrollbar {
+  display: none;
+}
+.bande.is-vertical {
+  scroll-snap-type: y mandatory;
+}
+
+[data-section] {
+  scroll-snap-align: start;
+  scroll-snap-stop: always; /* obligatoire : empêche de sauter une section */
+  position: relative;
+  /* La taille de section vient des utilitaires w-screen / h-full : en ligne
+     (desktop) l'axe principal est la largeur (100vw), en colonne (mobile)
+     c'est la hauteur (100dvh). flex-basis:auto laisse chaque orientation
+     lire la bonne dimension au lieu de figer 100vw dans les deux cas. */
+  flex: 0 0 auto;
+}
+
+/* Scroll interne des photogrammes — carrousel piloté 100 % en JS
+   (un cran = un arrêt : image entière au départ, dernière image entière en fin).
+   Pas de scroll-snap CSS : il entrerait en conflit avec les arrêts calculés. */
+[data-oeuvres] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+}
+[data-oeuvres]::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Rails de perforations — fixes, continus, STATIQUES                 */
+/*  Une seule trame par rail, jamais redéclarée par section.           */
+/* ------------------------------------------------------------------ */
+.rail {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--color-noir-perf);
+}
+.rail--top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--rail);
+}
+.rail--bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--rail);
+}
+.rail--left {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--rail);
+}
+.rail--right {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--rail);
+}
+
+.rail__holes {
+  position: absolute;
+  /* Trame de base (pas constant de 24px) + un très léger voile sombre à
+     pas non-multiple (156px) : quelques perforations paraissent moins
+     lumineuses que d'autres. Texture, pas animation. */
+  background-blend-mode: multiply;
+}
+.rail--top .rail__holes,
+.rail--bottom .rail__holes {
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-perf) 0 11px,
+      transparent 11px 24px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(8, 8, 10, 0) 0 132px,
+      rgba(8, 8, 10, 0.16) 132px 156px
+    );
+}
+.rail--left .rail__holes,
+.rail--right .rail__holes {
+  left: 6px;
+  right: 6px;
+  top: 0;
+  bottom: 0;
+  background-image: repeating-linear-gradient(
+      0deg,
+      var(--color-perf) 0 11px,
+      transparent 11px 24px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(8, 8, 10, 0) 0 132px,
+      rgba(8, 8, 10, 0.16) 132px 156px
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Photogrammes                                                       */
+/* ------------------------------------------------------------------ */
+.photogramme {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--photogramme);
+  margin: 0;
+  background: #101012;
+}
+
+.photogramme__frame {
+  position: relative;
+  width: var(--photogramme);
+  height: var(--photogramme);
+  overflow: hidden;
+  border-radius: 0; /* une pellicule a des angles vifs */
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+.photogramme__frame img {
+  filter: saturate(0.82) brightness(0.86);
+  transition: filter 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.photogramme:hover {
+  z-index: 20;
+}
+
+.photogramme:hover .photogramme__frame {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 2px var(--color-crayon), 0 18px 40px -12px #000;
+}
+
+.photogramme:hover .photogramme__frame img {
+  filter: saturate(1.12) brightness(1.12);
+}
+
+.photogramme__code {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 5;
+  font-family: var(--font-meta);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--color-argent);
+  text-shadow: 0 1px 3px #000, 0 0 8px #000;
+  pointer-events: none;
+}
+
+.photogramme__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    #17161a 0 10px,
+    #121115 10px 20px
+  );
+  color: var(--color-gris-2);
+  font-family: var(--font-meta);
+  font-size: 34px;
+  letter-spacing: 0.08em;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Pulsation du ▸▸▸ — seule animation en boucle, et seulement sur      */
+/*  l'amorce (section active 0). Elle disparaît dès qu'on la quitte.    */
+/* ------------------------------------------------------------------ */
+@keyframes chevrons-pulse {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateX(6px);
+    opacity: 1;
+  }
+}
+
+.chevrons {
+  display: inline-block;
+}
+
+[data-bande][data-active="0"] .chevrons {
+  animation: chevrons-pulse 1.1s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Réduction des animations                                           */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .bande {
+    scroll-behavior: auto;
+  }
+  .chevrons {
+    animation: none !important;
+  }
+  .photogramme__frame,
+  .photogramme__frame img {
+    transition: none !important;
+  }
+}
+
+:root[data-reduce="true"] .bande {
+  scroll-behavior: auto;
+}
+:root[data-reduce="true"] .chevrons {
+  animation: none !important;
+}
+:root[data-reduce="true"] .photogramme__frame,
+:root[data-reduce="true"] .photogramme__frame img {
+  transition: none !important;
+}
+:root[data-reduce="true"] .photogramme:hover .photogramme__frame {
+  transform: none;
+}
